@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seattle Market Pulse | 워싱턴주 부동산 시장 지표</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        seattle: {
+                            50: '#f0f5fa',
+                            100: '#dce8f3',
+                            600: '#163b6d',
+                            700: '#102e56',
+                            800: '#0B2240',
+                            900: '#07162b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tooltip-trigger:hover .tooltip-content {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .tooltip-content {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(4px);
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 font-sans antialiased selection:bg-seattle-800 selection:text-white">
+
+    <!-- Toast Notification Container (No alert() rule compliance) -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 1. 상단 고정 네비게이션 헤더 (Seattle KO 로고 + Seattle Market Pulse, 복사 버튼 제거됨) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+                <!-- Left: Uploaded Seattle KO Logo + "Seattle Market Pulse" -->
+                <a href="#kpi-section" class="flex items-center gap-3.5 group shrink-0">
+                    <div class="flex items-center justify-center h-11 sm:h-12 w-auto shrink-0">
+                        <img
+                            src="./Seattle Ko Logo.jpg"
+                            alt="Seattle KO Logo"
+                            class="h-11 sm:h-12 w-auto object-contain mix-blend-multiply"
+                            onerror="this.style.display='none'; document.getElementById('seattle-ko-svg-fallback').classList.remove('hidden');"
+                        />
+                        <!-- Exact Inline SVG Recreation of Seattle Ko Logo.jpg (#0B2240) -->
+                        <svg id="seattle-ko-svg-fallback" class="hidden h-11 sm:h-12 w-auto" viewBox="0 0 260 245" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seattle KO Logo">
+                            <!-- Angled SEATTLE Typography along left roofline -->
+                            <text transform="translate(18, 152) rotate(-42)" fill="#0B2240" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="25" letter-spacing="1.5">SEATTLE</text>
+                            <!-- Left Outer Roof Slope -->
+                            <path d="M22 162 L85 104 L83 122 L52 150 L92 150 L92 162 Z" fill="#0B2240"/>
+                            <!-- Space Needle Spire, Saucer & Legs -->
+                            <rect x="96" y="4" width="4" height="22" rx="1.5" fill="#0B2240"/>
+                            <path d="M82 28 C82 24, 114 24, 114 28 L124 35 L72 35 Z" fill="#0B2240"/>
+                            <ellipse cx="98" cy="42" rx="35" ry="4.5" fill="#0B2240"/>
+                            <path d="M75 49 L121 49 L116 55 L80 55 Z" fill="#0B2240"/>
+                            <!-- Space Needle Tower Legs & Core -->
+                            <path d="M83 56 L90 56 L86 105 L93 144 L84 144 L79 102 Z" fill="#0B2240"/>
+                            <path d="M113 56 L106 56 L110 105 L103 144 L112 144 L117 102 Z" fill="#0B2240"/>
+                            <rect x="95.5" y="55" width="5" height="84" fill="#0B2240"/>
+                            <rect x="83" y="88" width="30" height="4.5" fill="#0B2240"/>
+                            <!-- Upper Middle Roof Peak -->
+                            <path d="M116 84 L136 68 L163 92 L153 102 L136 86 L115 103 Z" fill="#0B2240"/>
+                            <!-- Main Right Pitched House Roof & Chimney -->
+                            <path d="M88 150 L166 84 L192 106 L192 86 L213 86 L213 124 L252 162 L233 162 L166 102 L102 162 L22 162 L22 150 Z" fill="#0B2240"/>
+                            <!-- 2x2 Four-Pane Window -->
+                            <rect x="153" y="123" width="11" height="10" fill="#0B2240"/>
+                            <rect x="167" y="123" width="11" height="10" fill="#0B2240"/>
+                            <rect x="153" y="136" width="11" height="10" fill="#0B2240"/>
+                            <rect x="167" y="136" width="11" height="10" fill="#0B2240"/>
+                            <!-- Bold Wide Geometric "K" -->
+                            <path d="M20 170 H49 V198 L94 170 H132 L82 202 L134 240 H94 L56 211 L49 216 V240 H20 V170 Z" fill="#0B2240"/>
+                            <!-- Bold Wide Geometric Rounded "O" -->
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M162 170 H220 C238 170 248 180 248 197 V213 C248 230 238 240 220 240 H162 C144 240 134 230 134 213 V197 C134 180 144 170 162 170 Z M165 190 C160 190 158 193 158 199 V211 C158 217 160 220 165 220 H217 C222 220 224 217 224 211 V199 C224 193 222 190 217 190 H165 Z" fill="#0B2240"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-seattle-800 leading-none">
+                            Seattle Market Pulse
+                        </span>
+                        <span class="text-[11px] sm:text-xs font-medium text-slate-500 mt-1 hidden sm:block">
+                            King · Snohomish · Pierce Real Estate Analytics
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Center: Clean Section Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1.5 rounded-xl border border-slate-200/80">
+                    <a href="#kpi-section" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:text-seattle-800 hover:bg-white hover:shadow-sm transition">핵심 지표</a>
+                    <a href="#trend-section" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:text-seattle-800 hover:bg-white hover:shadow-sm transition">트렌드 차트</a>
+                    <a href="#table-section" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:text-seattle-800 hover:bg-white hover:shadow-sm transition">도시 비교</a>
+                </nav>
+
+                <!-- Right: Base-Date Pill & Live Connection Status Dot ONLY (No Copy Briefing Button) -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-seattle-50 border border-seattle-100 text-xs font-bold text-seattle-800">
+                        <svg class="w-3.5 h-3.5 text-seattle-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span id="header-report-month">기준월: 2026.10</span>
+                    </div>
+                    <div id="data-source-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+                        <span id="data-source-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="data-source-text">내장 샘플 데이터</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Sub-navigation -->
+            <div class="flex md:hidden items-center justify-between gap-2 pb-2.5 pt-1.5 border-t border-slate-100 text-xs overflow-x-auto">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a href="#kpi-section" class="px-3 py-1 rounded-lg bg-slate-100 text-seattle-800 font-bold">핵심 지표</a>
+                    <a href="#trend-section" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">트렌드 차트</a>
+                    <a href="#table-section" class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">도시 비교</a>
+                </div>
+                <span id="mobile-report-month" class="text-[11px] font-bold text-seattle-800 shrink-0">기준월: 2026.10</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Fallback / Sync Status Notice Banner -->
+    <div id="fallback-banner" class="bg-seattle-800 text-white border-b border-seattle-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-white/15 text-sky-200 font-bold text-[11px] shrink-0">DATA SYNC</span>
+                <p id="banner-message" class="text-slate-200">
+                    [미리보기용 샘플 데이터 — <code class="text-sky-300 font-mono">data/market_data.json</code> 업로드 시 Google Sheets 최신 데이터로 자동 전환됩니다]
+                </p>
+            </div>
+            <button type="button" onclick="openSchemaModal()" class="text-sky-300 hover:text-white underline underline-offset-4 font-semibold text-left sm:text-right shrink-0 cursor-pointer">
+                Google Sheets 연동 방법 보기 →
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- 3대 카운티 빠른 요약 스냅샷 (King / Snohomish / Pierce ONLY - Skagit 제외) -->
+        <section id="county-snapshot-grid" aria-label="3대 카운티 요약" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Dynamically rendered from JSON data -->
+        </section>
+
+        <!-- 2. 카운티 및 도시 선택 영역 (Dynamic Region Selector) -->
+        <section id="kpi-section" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 scroll-mt-24">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-seattle-600">Region Filter</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-seattle-800 mt-0.5">카운티 및 도시 선택</h2>
+                </div>
+                <!-- 3 County Tabs ONLY: King County, Snohomish County, Pierce County -->
+                <div id="county-tabs" class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200/70">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Dynamic City Pill Buttons -->
+            <div class="pt-4">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">세부 지역 선택:</span>
+                        <span id="selected-county-label" class="text-xs font-extrabold text-seattle-800">King County</span>
+                    </div>
+                    <span id="city-count-badge" class="text-[11px] font-semibold text-slate-400">카운티 전체 + 주요 도시</span>
+                </div>
+                <div id="city-pills" class="flex flex-wrap items-center gap-2">
+                    <!-- Rendered dynamically from JSON dataset -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 선택 지역별 핵심 지표 카드 (5 Clean KPI Cards + Auto Market Briefing) -->
+        <section class="space-y-5">
+            <!-- Selected Region Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h1 id="active-region-title" class="text-2xl sm:text-3xl font-extrabold text-seattle-800 tracking-tight">
+                        King County 전체
+                    </h1>
+                    <span id="active-county-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-seattle-50 text-seattle-800 border border-seattle-100">
+                        King County
+                    </span>
+                    <span id="active-market-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        매도자 우위 (Seller's Market)
+                    </span>
+                </div>
+                <p id="active-region-meta" class="text-xs sm:text-sm text-slate-500 font-medium">
+                    데이터 출처: NWMLS Official Stats · 기준월: 2026-10
+                </p>
+            </div>
+
+            <!-- 5 Clean KPI Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- KPI 1: 중위 매매가 (Median Price) -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <span class="text-xs font-bold text-slate-500">중위 매매가</span>
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase">Median Price</span>
+                        </div>
+                        <div id="kpi-median-price" class="text-2xl xl:text-[26px] font-extrabold text-seattle-800 tracking-tight my-1">
+                            $915,000
+                        </div>
+                        <div id="kpi-median-exact" class="text-[11px] text-slate-500 font-medium">
+                            정확 표기: $915,000
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span id="kpi-yoy-price" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            ▲ +4.2% YoY
+                        </span>
+                        <span id="kpi-mom-price" class="text-[11px] font-semibold text-slate-500">
+                            전월비 +0.4%
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: 재고 월수 (MOI + Visual Gauge + Beginner Tooltip) -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between relative">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <div class="flex items-center gap-1.5 relative tooltip-trigger">
+                                <span class="text-xs font-bold text-slate-500">재고 월수 (MOI)</span>
+                                <button type="button" aria-label="재고 월수 설명" class="w-4 h-4 rounded-full bg-slate-200 text-slate-700 text-[10px] font-extrabold flex items-center justify-center hover:bg-seattle-800 hover:text-white transition cursor-pointer">?</button>
+                                <div class="tooltip-content absolute left-0 top-6 w-64 p-3.5 rounded-xl bg-seattle-800 text-white text-xs shadow-xl z-30 pointer-events-none leading-relaxed">
+                                    <p class="font-bold text-sky-300 mb-1">재고 월수 (Months of Inventory)</p>
+                                    <p class="text-slate-200 text-[11px]">신규 공급 없이 현재 활성 매물이 모두 팔리는 데 걸리는 기간입니다.</p>
+                                    <ul class="mt-1.5 space-y-0.5 text-[11px] text-slate-100">
+                                        <li>• <strong>3.0개월 미만:</strong> 매도자 우위</li>
+                                        <li>• <strong>3.0 ~ 5.0개월:</strong> 균형 시장</li>
+                                        <li>• <strong>5.0개월 초과:</strong> 매수자 우위</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <span id="kpi-moi-short-badge" class="text-[11px] font-bold text-amber-700">매도자 우위</span>
+                        </div>
+                        <div id="kpi-moi-value" class="text-2xl xl:text-[26px] font-extrabold text-seattle-800 tracking-tight my-1">
+                            2.3개월
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2">
+                        <!-- Visual Gauge Bar: Seller (<3) / Balanced (3-5) / Buyer (>5) -->
+                        <div class="relative h-2 w-full rounded-full overflow-hidden flex bg-slate-100">
+                            <div class="w-[37.5%] bg-amber-400/80 h-full" title="매도자 우위 (<3개월)"></div>
+                            <div class="w-[25%] bg-sky-400/80 h-full" title="균형 시장 (3~5개월)"></div>
+                            <div class="w-[37.5%] bg-emerald-400/80 h-full" title="매수자 우위 (>5개월)"></div>
+                        </div>
+                        <div class="relative w-full h-2 -mt-2 pointer-events-none">
+                            <div id="kpi-moi-marker" class="w-3 h-3 rounded-full bg-seattle-800 border-2 border-white shadow absolute -top-0.5 transition-all duration-300" style="left: 28%;"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-semibold text-slate-400 mt-1.5">
+                            <span>0</span>
+                            <span>3개월</span>
+                            <span>5개월</span>
+                            <span>8+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 3: 활성 매물 수 (Active Listings) -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <span class="text-xs font-bold text-slate-500">활성 매물 수</span>
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase">Active</span>
+                        </div>
+                        <div id="kpi-active-listings" class="text-2xl xl:text-[26px] font-extrabold text-seattle-800 tracking-tight my-1">
+                            3,420채
+                        </div>
+                        <div id="kpi-pending-closed-sub" class="text-[11px] text-slate-500 font-medium">
+                            계약진행 1,640건 · 완료 1,485건
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-[11px] text-slate-500">전년 동기 대비</span>
+                        <span id="kpi-yoy-listings" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                            ▲ +16.5%
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 4: 평균 시장 체류일 (Days on Market, DOM) -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <span class="text-xs font-bold text-slate-500">평균 시장 체류일</span>
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase">DOM</span>
+                        </div>
+                        <div id="kpi-dom-value" class="text-2xl xl:text-[26px] font-extrabold text-seattle-800 tracking-tight my-1">
+                            19일
+                        </div>
+                        <div id="kpi-dom-desc" class="text-[11px] text-slate-500 font-medium">
+                            리스팅 등록 후 계약까지 평균 소요일
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-[11px] text-slate-500">계약 속도</span>
+                        <span id="kpi-dom-speed" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            빠름 (3주 이내)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- KPI 5: 낙찰가율 (List-to-Sale Ratio) -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <span class="text-xs font-bold text-slate-500">낙찰가율</span>
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase">List-to-Sale</span>
+                        </div>
+                        <div id="kpi-lts-value" class="text-2xl xl:text-[26px] font-extrabold text-seattle-800 tracking-tight my-1">
+                            99.4%
+                        </div>
+                        <div id="kpi-closed-sub" class="text-[11px] text-slate-500 font-medium">
+                            월간 거래량 1,485건 마감
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-[11px] text-slate-500">오퍼 경쟁도</span>
+                        <span id="kpi-lts-tag" class="inline-flex items-center px-2.5 py-0.5 rounded-full font-bold bg-slate-100 text-seattle-800">
+                            정가 근접 거래
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auto Market Briefing Box -->
+            <div class="bg-seattle-800 rounded-2xl p-5 sm:p-6 text-white shadow-md border border-seattle-900">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-2 max-w-4xl">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/15 text-sky-200 text-xs font-bold">
+                                지역 시장 분석 브리핑
+                            </span>
+                            <span id="briefing-region-chip" class="text-xs text-slate-300 font-semibold">King County 전체</span>
+                        </div>
+                        <p id="auto-briefing-text" class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                            <!-- Populated from region.note or auto-generated -->
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0 border-t lg:border-t-0 lg:border-l border-white/15 pt-3 lg:pt-0 lg:pl-6">
+                        <div class="bg-white/10 rounded-xl px-3.5 py-2">
+                            <span class="text-[11px] text-sky-200 block">매수자 전략 (Buyer)</span>
+                            <span id="briefing-buyer-tip" class="text-xs font-bold text-white">사전 융자승인 필수 · 신규 급매물 집중</span>
+                        </div>
+                        <div class="bg-white/10 rounded-xl px-3.5 py-2">
+                            <span class="text-[11px] text-sky-200 block">매도자 전략 (Seller)</span>
+                            <span id="briefing-seller-tip" class="text-xs font-bold text-emerald-300">첫 2주 내 오퍼 유도형 정교한 가격 책정</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 기간(1년·5년·10년) 전환 가능한 트렌드 차트 (#trend-section) -->
+        <section id="trend-section" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 scroll-mt-24">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-seattle-600">Historical Trend (Up to 120 Months)</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-seattle-800 mt-0.5">
+                        <span id="chart-region-title">King County 전체</span> 기간별 트렌드 차트
+                    </h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Metric Selector Tabs -->
+                    <div class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                        <button type="button" onclick="setChartMetric('medianPrice')" data-metric="medianPrice" class="chart-metric-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-seattle-800 text-white shadow-sm">
+                            중위 매매가 ($)
+                        </button>
+                        <button type="button" onclick="setChartMetric('moi')" data-metric="moi" class="chart-metric-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-seattle-800">
+                            재고 월수 (MOI)
+                        </button>
+                        <button type="button" onclick="setChartMetric('dom')" data-metric="dom" class="chart-metric-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-seattle-800">
+                            평균 체류일 (DOM)
+                        </button>
+                        <button type="button" onclick="setChartMetric('activeListings')" data-metric="activeListings" class="chart-metric-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-seattle-800">
+                            활성 매물 수
+                        </button>
+                    </div>
+
+                    <!-- Period Selector Buttons: 1Y (12m), 5Y (60m), 10Y (120m) -->
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                        <button type="button" onclick="setChartPeriod('1Y')" data-period="1Y" class="chart-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-seattle-600 text-white shadow-sm">
+                            1년 (12개월)
+                        </button>
+                        <button type="button" onclick="setChartPeriod('5Y')" data-period="5Y" class="chart-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-seattle-800">
+                            5년 (60개월)
+                        </button>
+                        <button type="button" onclick="setChartPeriod('10Y')" data-period="10Y" class="chart-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-seattle-800">
+                            10년 (120개월)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Period Change Summary Strip above Chart -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4 bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+                <div>
+                    <span id="chart-start-label" class="text-[11px] font-semibold text-slate-500 block">시작 시점 (2025.11)</span>
+                    <span id="chart-start-val" class="text-sm sm:text-base font-extrabold text-slate-800">$878,000</span>
+                </div>
+                <div>
+                    <span id="chart-end-label" class="text-[11px] font-semibold text-slate-500 block">최근 기준월 (2026.10)</span>
+                    <span id="chart-end-val" class="text-sm sm:text-base font-extrabold text-seattle-800">$915,000</span>
+                </div>
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-500 block">선택 기간 변동률</span>
+                    <span id="chart-change-val" class="text-sm sm:text-base font-extrabold text-emerald-600">+4.21%</span>
+                </div>
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-500 block">기간 내 최고 / 최저</span>
+                    <span id="chart-high-low-val" class="text-xs sm:text-sm font-bold text-slate-700">$945,000 / $865,000</span>
+                </div>
+            </div>
+
+            <!-- Chart.js Canvas -->
+            <div class="relative w-full h-72 sm:h-80 md:h-96 mt-2">
+                <canvas id="marketTrendChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 5. 정렬 가능한 도시 비교 테이블 (#table-section) -->
+        <section id="table-section" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 scroll-mt-24">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-100">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-seattle-600">City Comparison Table</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-seattle-800 mt-0.5">주요 도시별 지표 비교 테이블</h2>
+                    <p class="text-xs text-slate-500 mt-1">컬럼 헤더를 클릭해 정렬 기준을 바꾸거나, 도시 행을 클릭하면 상단 핵심 카드와 트렌드 차트가 해당 도시로 즉시 업데이트됩니다.</p>
+                </div>
+
+                <!-- County Filter Buttons + City Search Input -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div id="table-county-filters" class="inline-flex flex-wrap bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1">
+                        <button type="button" onclick="setTableCountyFilter('ALL')" data-county="ALL" class="table-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-seattle-800 text-white shadow-sm cursor-pointer">
+                            전체 (King·Snohomish·Pierce)
+                        </button>
+                        <button type="button" onclick="setTableCountyFilter('King')" data-county="King" class="table-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-seattle-800 cursor-pointer">
+                            King County
+                        </button>
+                        <button type="button" onclick="setTableCountyFilter('Snohomish')" data-county="Snohomish" class="table-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-seattle-800 cursor-pointer">
+                            Snohomish County
+                        </button>
+                        <button type="button" onclick="setTableCountyFilter('Pierce')" data-county="Pierce" class="table-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-seattle-800 cursor-pointer">
+                            Pierce County
+                        </button>
+                    </div>
+
+                    <div class="relative">
+                        <label for="city-search-input" class="sr-only">도시명 검색</label>
+                        <input
+                            id="city-search-input"
+                            type="text"
+                            placeholder="도시명 검색 (예: Bellevue, 벨뷰...)"
+                            class="w-full sm:w-56 bg-slate-50 border border-slate-200 text-slate-800 text-xs font-medium rounded-xl pl-9 pr-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-seattle-800"
+                        />
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sortable Table -->
+            <div class="overflow-x-auto mt-4 rounded-2xl border border-slate-200/80">
+                <table class="w-full text-left border-collapse min-w-[880px]">
+                    <thead>
+                        <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider select-none">
+                            <th onclick="handleTableSort('name')" data-col="name" class="sortable-th py-3.5 px-4 cursor-pointer hover:bg-slate-200/70 transition">
+                                <div class="flex items-center gap-1">도시명 <span class="sort-arrow text-slate-400">↕</span></div>
+                            </th>
+                            <th onclick="handleTableSort('county')" data-col="county" class="sortable-th py-3.5 px-3 cursor-pointer hover:bg-slate-200/70 transition">
+                                <div class="flex items-center gap-1">카운티 <span class="sort-arrow text-slate-400">↕</span></div>
+                            </th>
+                            <th onclick="handleTableSort('medianPrice')" data-col="medianPrice" class="sortable-th py-3.5 px-4 text-right cursor-pointer hover:bg-slate-200/70 transition">
+                                <div class="flex items-center justify-end gap-1">중위 매매가 ($) <span class="sort-arrow text-seattle-800">▼</span></div>
+                            </th>
+                            <th onclick="handleTableSort('yoyPrice')" data-col="yoyPrice" class="sortable-th py-3.5 px-3 text-right cursor-pointer hover:bg-slate-200/70 transition">
+                                <div class="flex items-center justify-end gap-1">전년 대비 (YoY) <span class="sort-arrow text-slate-400">↕</span></div>
+                            </th>
+                            <th onclick="handleTableSort('activeListings')" data-col="activeListings" class="sortable-th py-3.5 px-3 text-right cursor-pointer hover:bg-slate-200/70 transition">
+                                <div class="flex items-center justify-end gap-1">활성 매물 <span class="sort-arrow text-slate-400">↕</span></div>
+                            </th>
+                            <th onclick="handleTableSort('moi')" data-col="moi" class="sortable-th py-3.5 px-3 text-right cursor-pointer hover:bg-slate-200/70 transition">
+                                <div class="flex items-center justify-end gap-1">재고 월수 (MOI) <span class="sort-arrow text-slate-400">↕</span></div>
+                            </th>
+                            <th onclick="handleTableSort('dom')" data-col="dom" class="sortable-th py-3.5 px-3 text-right cursor-pointer hover:bg-slate-200/70 transition">
+                                <div class="flex items-center justify-end gap-1">평균 체류일 (DOM) <span class="sort-arrow text-slate-400">↕</span></div>
+                            </th>
+                            <th onclick="handleTableSort('moiOrder')" data-col="moiOrder" class="sortable-th py-3.5 px-4 text-center cursor-pointer hover:bg-slate-200/70 transition">
+                                <div class="flex items-center justify-center gap-1">시장 국면 <span class="sort-arrow text-slate-400">↕</span></div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="city-comparison-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="table-empty-msg" class="hidden py-12 text-center text-sm text-slate-500">
+                검색 조건에 해당하는 도시가 없습니다.
+            </div>
+        </section>
+    </main>
+
+    <!-- 6. Footer & Unobtrusive Owner Utilities -->
+    <footer class="bg-seattle-900 text-slate-400 border-t border-slate-800 mt-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 text-xs">
+            <div class="space-y-1.5 max-w-2xl">
+                <p class="font-bold text-white text-sm">Seattle Market Pulse · Washington State Real Estate Analytics</p>
+                <p class="text-slate-400 leading-relaxed">
+                    본 대시보드는 NWMLS(Northwest Multiple Listing Service) 주거용 부동산 통계 기준을 따르며, Google Sheets와 연동된 GitHub JSON 데이터를 기반으로 자동 시각화됩니다. 개별 부동산의 정확한 가치 산정은 전문 브로커의 CMA 분석을 참고하시기 바랍니다.
+                </p>
+            </div>
+            <!-- Owner Utility Buttons -->
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button type="button" onclick="downloadSampleJson()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold transition cursor-pointer">
+                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>샘플 market_data.json 다운로드</span>
+                </button>
+                <button type="button" onclick="openSchemaModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-seattle-700 hover:bg-seattle-600 text-white border border-seattle-600 font-semibold transition cursor-pointer">
+                    <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    <span>Google Sheets 연동 스키마 안내</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Google Sheets -> GitHub JSON Schema & Apps Script Modal -->
+    <div id="schema-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-seattle-800 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold">Google Sheets → GitHub JSON 자동 연동 가이드</h3>
+                    <p class="text-xs text-sky-200 mt-0.5">시트에 숫자와 도시만 추가하면 HTML 수정 없이 웹페이지에 즉시 반영됩니다.</p>
+                </div>
+                <button type="button" onclick="closeSchemaModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                    <h4 class="font-extrabold text-seattle-800">1단계: Google Sheets 탭 3개 구성 (권장 컬럼 헤더)</h4>
+                    <p><strong>• 탭 1 이름: <code class="text-seattle-700 font-bold">Metadata</code></strong> (2행에 값 입력)</p>
+                    <code class="block bg-white p-2.5 rounded-lg border border-slate-200 text-[11px] font-mono overflow-x-auto">reportMonth | updatedAt | sourceName</code>
+                    <p class="pt-1"><strong>• 탭 2 이름: <code class="text-seattle-700 font-bold">Summary</code></strong> (카운티 3개 + 원하는 모든 도시 행)</p>
+                    <code class="block bg-white p-2.5 rounded-lg border border-slate-200 text-[11px] font-mono overflow-x-auto">id | type | county | name | nameKo | medianPrice | yoyPrice | momPrice | activeListings | yoyListings | closedSales | pendingSales | moi | dom | listToSaleRatio | note</code>
+                    <p class="pt-1"><strong>• 탭 3 이름: <code class="text-seattle-700 font-bold">Monthly_History</code></strong> (1년·5년·10년 월별 시계열 누적 행)</p>
+                    <code class="block bg-white p-2.5 rounded-lg border border-slate-200 text-[11px] font-mono overflow-x-auto">regionId | date | medianPrice | moi | dom | activeListings</code>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-extrabold text-seattle-800">2단계: Google Apps Script (시트 → GitHub <code class="font-mono">data/market_data.json</code> 원클릭 배포)</h4>
+                        <button type="button" onclick="copyAppsScriptSnippet()" class="px-3 py-1 rounded-lg bg-seattle-800 hover:bg-seattle-700 text-white text-xs font-bold cursor-pointer">스크립트 복사</button>
+                    </div>
+                    <pre id="apps-script-code" class="bg-slate-900 text-slate-100 p-4 rounded-2xl text-[11px] font-mono overflow-x-auto leading-relaxed">function pushSheetToGitHubJson() {
+  const GITHUB_TOKEN = 'ghp_여기에_본인_GitHub_토큰_입력';
+  const REPO = '사용자아이디/저장소이름'; // 예: seattleko/market-pulse
+  const FILE_PATH = 'data/market_data.json';
+  const BRANCH = 'main';
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const toObjects = (sheetName) => {
+    const rows = ss.getSheetByName(sheetName).getDataRange().getDisplayValues();
+    const headers = rows.shift();
+    return rows.filter(r => r[0]).map(row => {
+      const obj = {};
+      headers.forEach((h, i) => {
+        const val = row[i];
+        const num = Number(val.replace(/,/g, ''));
+        obj[h] = (val !== '' && !isNaN(num) && !['id','regionId','date','type','county','name','nameKo','note','reportMonth','updatedAt','sourceName'].includes(h)) ? num : val;
+      });
+      return obj;
+    });
+  };
+
+  const metaRows = toObjects('Metadata');
+  const payload = {
+    metadata: metaRows[0] || { reportMonth: '2026-10', updatedAt: new Date().toISOString().slice(0,10), sourceName: 'NWMLS Official Stats' },
+    regions: toObjects('Summary'),
+    timeseries: toObjects('Monthly_History')
+  };
+
+  const apiUrl = `https://api.github.com/repos/${REPO}/contents/${FILE_PATH}`;
+  const headers = { Authorization: `Bearer ${GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' };
+  let sha = null;
+  const getRes = UrlFetchApp.fetch(apiUrl + `?ref=${BRANCH}`, { headers, muteHttpExceptions: true });
+  if (getRes.getResponseCode() === 200) sha = JSON.parse(getRes.getContentText()).sha;
+
+  const body = {
+    message: `Update market_data.json (${payload.metadata.reportMonth})`,
+    content: Utilities.base64Encode(Utilities.newBlob(JSON.stringify(payload, null, 2)).getBytes()),
+    branch: BRANCH
+  };
+  if (sha) body.sha = sha;
+
+  UrlFetchApp.fetch(apiUrl, { method: 'put', headers, contentType: 'application/json', payload: JSON.stringify(body) });
+  SpreadsheetApp.getUi().alert('GitHub data/market_data.json 업데이트 완료!');
+}</pre>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" onclick="downloadSampleJson()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer">샘플 JSON 파일 먼저 받기</button>
+                <button type="button" onclick="closeSchemaModal()" class="px-4 py-2 rounded-xl bg-seattle-800 text-white text-xs font-bold hover:bg-seattle-700 cursor-pointer">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         3. GOOGLE SHEETS -> GITHUB JSON DATA ARCHITECTURE & DASHBOARD ENGINE
+         ========================================================================= -->
+    <script>
+        const DATA_CONFIG = {
+            // GitHub 저장소 내 JSON 경로 (GitHub Pages 배포 시 상대경로 또는 Raw GitHub URL 입력)
+            jsonUrl: './data/market_data.json',
+            // 캐시 방지 (Google Sheet에서 GitHub JSON 업데이트 시 즉시 최신 데이터 반영)
+            cacheBust: true
+        };
+
+        // 엄격하게 3개 카운티만 허용 (Skagit 카운티 완전 제외)
+        const ALLOWED_COUNTIES = ['King', 'Snohomish', 'Pierce'];
+        const COUNTY_META = {
+            King: { label: 'King County', nameKo: '킹 카운티' },
+            Snohomish: { label: 'Snohomish County', nameKo: '스노호미시 카운티' },
+            Pierce: { label: 'Pierce County', nameKo: '피어스 카운티' }
+        };
+
+        // 전역 상태
+        const appState = {
+            isLiveJson: false,
+            dataset: null,
+            selectedCounty: 'King',
+            selectedRegionId: 'king',
+            chartPeriod: '1Y',          // '1Y' (12m) | '5Y' (60m) | '10Y' (120m)
+            chartMetric: 'medianPrice', // 'medianPrice' | 'moi' | 'dom' | 'activeListings'
+            tableCountyFilter: 'ALL',
+            tableSearch: '',
+            sortCol: 'medianPrice',
+            sortAsc: false
+        };
+
+        let chartInstance = null;
+
+        /**
+         * Google Sheets 친화적 평면(Flat) 스키마 및 중첩 스키마를 모두 표준 구조로 정규화
+         */
+        function normalizeMarketData(raw) {
+            if (!raw || typeof raw !== 'object') {
+                throw new Error('유효하지 않은 JSON 데이터 형식입니다.');
+            }
+
+            const metadata = {
+                reportMonth: raw.metadata?.reportMonth || '2026-10',
+                updatedAt: raw.metadata?.updatedAt || '2026-11-05',
+                sourceName: raw.metadata?.sourceName || 'NWMLS Official Stats'
+            };
+
+            const rawRegions = Array.isArray(raw.regions) ? raw.regions : [];
+            const rawTimeseries = Array.isArray(raw.timeseries) ? raw.timeseries : [];
+
+            // regionId 별 월별 시계열 그룹핑
+            const historyMap = {};
+            rawTimeseries.forEach(row => {
+                const rId = String(row.regionId || '').trim();
+                if (!rId || !row.date) return;
+                if (!historyMap[rId]) historyMap[rId] = [];
+                historyMap[rId].push({
+                    date: String(row.date).trim(),
+                    medianPrice: Number(row.medianPrice) || 0,
+                    moi: Number(row.moi) || 0,
+                    dom: Number(row.dom) || 0,
+                    activeListings: Number(row.activeListings) || 0
+                });
+            });
+
+            // Skagit 등 허용되지 않은 카운티는 데이터에서도 자동 필터링하여 철저히 배제
+            const regions = rawRegions
+                .filter(r => ALLOWED_COUNTIES.includes(String(r.county || '').trim()))
+                .map(r => {
+                    const id = String(r.id).trim();
+                    const preNested = Array.isArray(r.history) ? r.history : [];
+                    const mergedHistory = (historyMap[id] && historyMap[id].length > 0) ? historyMap[id] : preNested;
+
+                    // 날짜 오름차순 정렬 (YYYY-MM)
+                    mergedHistory.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+                    return {
+                        id,
+                        type: r.type === 'county' ? 'county' : 'city',
+                        county: String(r.county).trim(),
+                        name: String(r.name || '').trim(),
+                        nameKo: String(r.nameKo || r.name || '').trim(),
+                        medianPrice: Number(r.medianPrice) || 0,
+                        yoyPrice: Number(r.yoyPrice) || 0,
+                        momPrice: Number(r.momPrice) || 0,
+                        activeListings: Number(r.activeListings) || 0,
+                        yoyListings: Number(r.yoyListings) || 0,
+                        closedSales: Number(r.closedSales) || 0,
+                        pendingSales: Number(r.pendingSales) || 0,
+                        moi: Number(r.moi) || 0,
+                        dom: Number(r.dom) || 0,
+                        listToSaleRatio: Number(r.listToSaleRatio) || 0,
+                        note: r.note ? String(r.note).trim() : '',
+                        history: mergedHistory
+                    };
+                });
+
+            return { metadata, regions, rawExportable: { metadata, regions: rawRegions.filter(r => ALLOWED_COUNTIES.includes(r.county)), timeseries: rawTimeseries } };
+        }
+
+        /**
+         * 로컬 미리보기 및 초기 배포 전을 위한 120개월(2016-11 ~ 2026-10) 표준 market_data.json 생성기
+         * (3개 카운티 + 21개 도시 = 총 24개 엔티티, Skagit 완전 제외)
+         */
+        function buildFallbackMarketJson() {
+            const seedRegions = [
+                // === King County (County + 9 Cities) ===
+                { id: 'king', type: 'county', county: 'King', name: 'King County', nameKo: '킹 카운티 전체', medianPrice: 915000, yoyPrice: 4.2, momPrice: 0.4, activeListings: 3420, yoyListings: 16.5, closedSales: 1485, pendingSales: 1640, moi: 2.3, dom: 19, listToSaleRatio: 99.4, note: '' },
+                { id: 'seattle', type: 'city', county: 'King', name: 'Seattle', nameKo: '시애틀', medianPrice: 885000, yoyPrice: 3.6, momPrice: 0.3, activeListings: 1390, yoyListings: 18.2, closedSales: 560, pendingSales: 615, moi: 2.5, dom: 20, listToSaleRatio: 99.3, note: '' },
+                { id: 'bellevue', type: 'city', county: 'King', name: 'Bellevue', nameKo: '벨뷰', medianPrice: 1485000, yoyPrice: 6.8, momPrice: 0.9, activeListings: 284, yoyListings: 14.2, closedSales: 142, pendingSales: 158, moi: 2.0, dom: 16, listToSaleRatio: 99.8, note: '' },
+                { id: 'kirkland', type: 'city', county: 'King', name: 'Kirkland', nameKo: '커클랜드', medianPrice: 1320000, yoyPrice: 5.9, momPrice: 0.7, activeListings: 198, yoyListings: 15.1, closedSales: 104, pendingSales: 116, moi: 1.9, dom: 15, listToSaleRatio: 100.2, note: '' },
+                { id: 'redmond', type: 'city', county: 'King', name: 'Redmond', nameKo: '레드먼드', medianPrice: 1295000, yoyPrice: 6.4, momPrice: 0.8, activeListings: 154, yoyListings: 12.8, closedSales: 91, pendingSales: 102, moi: 1.7, dom: 14, listToSaleRatio: 100.6, note: '' },
+                { id: 'sammamish', type: 'city', county: 'King', name: 'Sammamish', nameKo: '사마미시', medianPrice: 1540000, yoyPrice: 5.5, momPrice: 0.6, activeListings: 146, yoyListings: 13.5, closedSales: 76, pendingSales: 84, moi: 1.9, dom: 16, listToSaleRatio: 99.9, note: '' },
+                { id: 'bothell', type: 'city', county: 'King', name: 'Bothell', nameKo: '보셀', medianPrice: 985000, yoyPrice: 4.8, momPrice: 0.5, activeListings: 138, yoyListings: 15.9, closedSales: 72, pendingSales: 81, moi: 1.9, dom: 17, listToSaleRatio: 100.1, note: '' },
+                { id: 'shoreline', type: 'city', county: 'King', name: 'Shoreline', nameKo: '쇼어라인', medianPrice: 845000, yoyPrice: 4.1, momPrice: 0.4, activeListings: 124, yoyListings: 14.8, closedSales: 59, pendingSales: 66, moi: 2.1, dom: 18, listToSaleRatio: 99.7, note: '' },
+                { id: 'renton', type: 'city', county: 'King', name: 'Renton', nameKo: '렌튼', medianPrice: 755000, yoyPrice: 3.2, momPrice: 0.2, activeListings: 296, yoyListings: 19.4, closedSales: 114, pendingSales: 128, moi: 2.6, dom: 22, listToSaleRatio: 99.1, note: '' },
+                { id: 'federal-way', type: 'city', county: 'King', name: 'Federal Way', nameKo: '페더럴웨이', medianPrice: 635000, yoyPrice: 2.8, momPrice: 0.1, activeListings: 248, yoyListings: 20.3, closedSales: 86, pendingSales: 95, moi: 2.9, dom: 24, listToSaleRatio: 98.9, note: '' },
+
+                // === Snohomish County (County + 7 Cities) ===
+                { id: 'snohomish', type: 'county', county: 'Snohomish', name: 'Snohomish County', nameKo: '스노호미시 카운티 전체', medianPrice: 758000, yoyPrice: 3.5, momPrice: 0.3, activeListings: 1890, yoyListings: 21.4, closedSales: 756, pendingSales: 830, moi: 2.5, dom: 22, listToSaleRatio: 99.2, note: '' },
+                { id: 'everett', type: 'city', county: 'Snohomish', name: 'Everett', nameKo: '에버렛', medianPrice: 655000, yoyPrice: 2.9, momPrice: 0.2, activeListings: 345, yoyListings: 22.8, closedSales: 128, pendingSales: 141, moi: 2.7, dom: 24, listToSaleRatio: 98.9, note: '' },
+                { id: 'lynnwood', type: 'city', county: 'Snohomish', name: 'Lynnwood', nameKo: '린우드', medianPrice: 765000, yoyPrice: 4.5, momPrice: 0.6, activeListings: 192, yoyListings: 17.6, closedSales: 88, pendingSales: 98, moi: 2.2, dom: 19, listToSaleRatio: 99.6, note: '' },
+                { id: 'edmonds', type: 'city', county: 'Snohomish', name: 'Edmonds', nameKo: '에드먼즈', medianPrice: 925000, yoyPrice: 4.3, momPrice: 0.5, activeListings: 158, yoyListings: 16.2, closedSales: 66, pendingSales: 74, moi: 2.4, dom: 21, listToSaleRatio: 99.3, note: '' },
+                { id: 'mill-creek', type: 'city', county: 'Snohomish', name: 'Mill Creek', nameKo: '밀크릭', medianPrice: 960000, yoyPrice: 4.9, momPrice: 0.5, activeListings: 86, yoyListings: 14.5, closedSales: 43, pendingSales: 49, moi: 2.0, dom: 18, listToSaleRatio: 99.7, note: '' },
+                { id: 'mukilteo', type: 'city', county: 'Snohomish', name: 'Mukilteo', nameKo: '머킬티오', medianPrice: 940000, yoyPrice: 3.8, momPrice: 0.3, activeListings: 94, yoyListings: 18.0, closedSales: 38, pendingSales: 42, moi: 2.5, dom: 22, listToSaleRatio: 99.1, note: '' },
+                { id: 'lake-stevens', type: 'city', county: 'Snohomish', name: 'Lake Stevens', nameKo: '레이크 스티븐스', medianPrice: 725000, yoyPrice: 3.1, momPrice: 0.2, activeListings: 215, yoyListings: 23.5, closedSales: 74, pendingSales: 82, moi: 2.9, dom: 25, listToSaleRatio: 98.8, note: '' },
+                { id: 'marysville', type: 'city', county: 'Snohomish', name: 'Marysville', nameKo: '메리즈빌', medianPrice: 642000, yoyPrice: 2.4, momPrice: -0.1, activeListings: 298, yoyListings: 25.1, closedSales: 96, pendingSales: 108, moi: 3.1, dom: 27, listToSaleRatio: 98.6, note: '' },
+
+                // === Pierce County (County + 5 Cities) ===
+                { id: 'pierce', type: 'county', county: 'Pierce', name: 'Pierce County', nameKo: '피어스 카운티 전체', medianPrice: 568000, yoyPrice: 2.4, momPrice: 0.2, activeListings: 2640, yoyListings: 19.2, closedSales: 852, pendingSales: 940, moi: 3.1, dom: 27, listToSaleRatio: 98.9, note: '' },
+                { id: 'tacoma', type: 'city', county: 'Pierce', name: 'Tacoma', nameKo: '타코마', medianPrice: 542000, yoyPrice: 2.6, momPrice: 0.2, activeListings: 845, yoyListings: 18.4, closedSales: 292, pendingSales: 325, moi: 2.9, dom: 25, listToSaleRatio: 99.1, note: '' },
+                { id: 'puyallup', type: 'city', county: 'Pierce', name: 'Puyallup', nameKo: '퓨알럽', medianPrice: 598000, yoyPrice: 2.7, momPrice: 0.3, activeListings: 462, yoyListings: 19.8, closedSales: 149, pendingSales: 165, moi: 3.1, dom: 27, listToSaleRatio: 98.9, note: '' },
+                { id: 'gig-harbor', type: 'city', county: 'Pierce', name: 'Gig Harbor', nameKo: '긱하버', medianPrice: 865000, yoyPrice: 1.9, momPrice: -0.2, activeListings: 276, yoyListings: 22.1, closedSales: 72, pendingSales: 80, moi: 3.8, dom: 33, listToSaleRatio: 98.2, note: '' },
+                { id: 'lakewood', type: 'city', county: 'Pierce', name: 'Lakewood', nameKo: '레이크우드', medianPrice: 515000, yoyPrice: 2.1, momPrice: 0.1, activeListings: 218, yoyListings: 17.5, closedSales: 68, pendingSales: 76, moi: 3.2, dom: 28, listToSaleRatio: 98.7, note: '' },
+                { id: 'bonney-lake', type: 'city', county: 'Pierce', name: 'Bonney Lake', nameKo: '보니레이크', medianPrice: 645000, yoyPrice: 2.5, momPrice: 0.2, activeListings: 212, yoyListings: 20.6, closedSales: 64, pendingSales: 71, moi: 3.3, dom: 29, listToSaleRatio: 98.8, note: '' }
+            ];
+
+            // 120개월 날짜 배열 생성 (2016-11 ~ 2026-10)
+            const months = [];
+            let yr = 2016, mo = 11;
+            for (let i = 0; i < 120; i++) {
+                months.push(`${yr}-${String(mo).padStart(2, '0')}`);
+                mo++;
+                if (mo > 12) { mo = 1; yr++; }
+            }
+
+            const timeseries = [];
+            seedRegions.forEach((reg, idx) => {
+                const endPrice = reg.medianPrice;
+                const prev12Price = endPrice / (1 + reg.yoyPrice / 100);
+                const start10YPrice = endPrice * (reg.county === 'King' ? 0.54 : reg.county === 'Snohomish' ? 0.51 : 0.48);
+
+                months.forEach((dateStr, mIdx) => {
+                    const monthNum = Number(dateStr.split('-')[1]);
+                    // 시애틀 메트로 부동산 사이클 반영 (2016~2019 완만 상승, 2020~2022 봄 급등, 2022 하반기~2023 금리 조정, 2024~2026 회복)
+                    const progress = mIdx / 119;
+                    let cycleFactor = 0;
+                    if (mIdx >= 42 && mIdx <= 66) {
+                        cycleFactor = Math.sin(((mIdx - 42) / 24) * Math.PI * 0.85) * 0.11; // 2020~2022.05 팬데믹 랠리
+                    } else if (mIdx > 66 && mIdx <= 80) {
+                        cycleFactor = -0.035 * Math.sin(((mIdx - 66) / 14) * Math.PI); // 2022 하반기 조정
+                    }
+
+                    // 봄 성수기(4~6월) 강세 / 겨울 비수기(12~1월) 약세 계절성
+                    const seasonalPrice = Math.sin(((monthNum - 2) / 12) * Math.PI * 2) * 0.022;
+                    const seasonalInv = Math.sin(((monthNum - 5) / 12) * Math.PI * 2) * 0.22;
+
+                    let calcPrice;
+                    if (mIdx === 119) {
+                        calcPrice = endPrice;
+                    } else if (mIdx === 107) {
+                        calcPrice = Math.round(prev12Price / 1000) * 1000;
+                    } else if (mIdx > 107) {
+                        const t12 = (mIdx - 107) / 12;
+                        const base12 = prev12Price * (1 - t12) + endPrice * t12;
+                        calcPrice = Math.round((base12 * (1 + seasonalPrice * (1 - Math.abs(t12 - 0.5)))) / 1000) * 1000;
+                    } else {
+                        const baseCurve = start10YPrice + (prev12Price - start10YPrice) * Math.pow(progress / 0.9, 0.92);
+                        calcPrice = Math.round((baseCurve * (1 + cycleFactor + seasonalPrice)) / 1000) * 1000;
+                    }
+
+                    // MOI, DOM, Active Listings 시계열
+                    const pandemicTightness = (mIdx >= 44 && mIdx <= 65) ? 0.45 : (mIdx < 44 ? 0.78 : 0.92);
+                    const calcMoi = mIdx === 119
+                        ? reg.moi
+                        : Number(Math.max(0.6, reg.moi * pandemicTightness * (1 + seasonalInv)).toFixed(1));
+
+                    const calcDom = mIdx === 119
+                        ? reg.dom
+                        : Math.max(6, Math.round(reg.dom * (0.7 + pandemicTightness * 0.32) - seasonalPrice * 90 + ((idx % 3) - 1)));
+
+                    const calcActive = mIdx === 119
+                        ? reg.activeListings
+                        : Math.max(25, Math.round(reg.activeListings * pandemicTightness * (1 + seasonalInv * 0.85)));
+
+                    timeseries.push({
+                        regionId: reg.id,
+                        date: dateStr,
+                        medianPrice: calcPrice,
+                        moi: calcMoi,
+                        dom: calcDom,
+                        activeListings: calcActive
+                    });
+                });
+            });
+
+            return {
+                metadata: {
+                    reportMonth: '2026-10',
+                    updatedAt: '2026-11-05',
+                    sourceName: 'NWMLS Official Stats'
+                },
+                regions: seedRegions,
+                timeseries
+            };
+        }
+
+        /**
+         * GitHub JSON 데이터 로드 엔진 (?json= 쿼리 파라미터 테스트 지원 + 캐시 방지)
+         */
+        async function loadMarketData() {
+            const params = new URLSearchParams(window.location.search);
+            const targetUrl = params.get('json') || DATA_CONFIG.jsonUrl;
+            const fetchUrl = DATA_CONFIG.cacheBust
+                ? `${targetUrl}${targetUrl.includes('?') ? '&' : '?'}t=${Date.now()}`
+                : targetUrl;
+
+            try {
+                const response = await fetch(fetchUrl, { cache: 'no-store' });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const rawJson = await response.json();
+                appState.dataset = normalizeMarketData(rawJson);
+                appState.isLiveJson = true;
+                updateConnectionStatusUI(true, targetUrl);
+            } catch (err) {
+                // 로컬 프리뷰 또는 JSON 업로드 전 자연스러운 내장 120개월 표준 데이터 폴백
+                const fallbackRaw = buildFallbackMarketJson();
+                appState.dataset = normalizeMarketData(fallbackRaw);
+                appState.isLiveJson = false;
+                updateConnectionStatusUI(false, targetUrl);
+            }
+
+            // 초기 선택 지역 검증
+            const defaultRegion = appState.dataset.regions.find(r => r.county === appState.selectedCounty && r.type === 'county')
+                || appState.dataset.regions[0];
+            if (defaultRegion) {
+                appState.selectedCounty = defaultRegion.county;
+                appState.selectedRegionId = defaultRegion.id;
+            }
+
+            renderDashboard();
+        }
+
+        function updateConnectionStatusUI(isLive, urlUsed) {
+            const dot = document.getElementById('data-source-dot');
+            const text = document.getElementById('data-source-text');
+            const pill = document.getElementById('data-source-pill');
+            const banner = document.getElementById('fallback-banner');
+
+            const reportMonthDisplay = (appState.dataset.metadata.reportMonth || '2026-10').replace('-', '.');
+            document.getElementById('header-report-month').textContent = `기준월: ${reportMonthDisplay}`;
+            document.getElementById('mobile-report-month').textContent = `기준월: ${reportMonthDisplay}`;
+
+            if (isLive) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                text.textContent = 'GitHub JSON 연동됨';
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800';
+                banner.classList.add('hidden');
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                text.textContent = '내장 샘플 데이터';
+                pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700';
+                banner.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * 포맷팅 및 시장 국면 판별 유틸리티 (MOI < 3.0 매도자 우위 / 3.0~5.0 균형 / > 5.0 매수자 우위)
+         */
+        function formatDollar(num, compact = false) {
+            if (compact && num >= 1000000) {
+                return '$' + (num / 1000000).toFixed(2) + 'M';
+            }
+            return '$' + Math.round(num).toLocaleString('en-US');
+        }
+
+        function formatSignedPct(val) {
+            const sign = val > 0 ? '+' : '';
+            return `${sign}${Number(val).toFixed(1)}%`;
+        }
+
+        function formatYearMonthKo(ym) {
+            const parts = String(ym).split('-');
+            if (parts.length === 2) return `${parts[0]}년 ${parts[1]}월`;
+            return ym;
+        }
+
+        function getMarketRegime(moi) {
+            if (moi < 3.0) {
+                return {
+                    short: '매도자 우위',
+                    full: "매도자 우위 (Seller's Market)",
+                    order: 1,
+                    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+                    textClass: 'text-amber-700'
+                };
+            } else if (moi <= 5.0) {
+                return {
+                    short: '균형 시장',
+                    full: '균형 시장 (Balanced)',
+                    order: 2,
+                    badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+                    textClass: 'text-sky-700'
+                };
+            } else {
+                return {
+                    short: '매수자 우위',
+                    full: "매수자 우위 (Buyer's Market)",
+                    order: 3,
+                    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                    textClass: 'text-emerald-700'
+                };
+            }
+        }
+
+        /**
+         * 상단 3대 카운티 스냅샷 바 렌더링 (King, Snohomish, Pierce)
+         */
+        function renderCountySnapshots() {
+            const container = document.getElementById('county-snapshot-grid');
+            const counties = ALLOWED_COUNTIES.map(cKey =>
+                appState.dataset.regions.find(r => r.county === cKey && r.type === 'county')
+            ).filter(Boolean);
+
+            container.innerHTML = counties.map(c => {
+                const isSelected = c.county === appState.selectedCounty;
+                const regime = getMarketRegime(c.moi);
+                const yoyColor = c.yoyPrice >= 0 ? 'text-emerald-600' : 'text-rose-600';
+                const cardRing = isSelected
+                    ? 'border-seattle-800 ring-2 ring-seattle-800/15 bg-white'
+                    : 'border-slate-200/90 bg-white hover:border-slate-300';
+
+                return `
+                    <button type="button" onclick="selectRegion('${c.id}')" class="text-left p-4 sm:p-5 rounded-2xl border shadow-sm transition cursor-pointer ${cardRing}">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-extrabold text-seattle-800 uppercase tracking-wide">${c.county} County</span>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${regime.badgeClass}">${regime.short}</span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2 my-1">
+                            <span class="text-xl sm:text-2xl font-extrabold text-slate-900">${formatDollar(c.medianPrice)}</span>
+                            <span class="text-xs font-extrabold ${yoyColor}">${c.yoyPrice >= 0 ? '▲ ' : '▼ '}${formatSignedPct(c.yoyPrice)} YoY</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 font-medium mt-1.5 flex items-center justify-between">
+                            <span>활성 ${c.activeListings.toLocaleString()}채</span>
+                            <span>재고 ${c.moi.toFixed(1)}개월 · 평균 ${c.dom}일</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 카운티 탭 & 데이터 기반 동적 도시 Pill 버튼 렌더링
+         */
+        function renderRegionSelectors() {
+            const tabsEl = document.getElementById('county-tabs');
+            tabsEl.innerHTML = ALLOWED_COUNTIES.map(cKey => {
+                const active = cKey === appState.selectedCounty;
+                const cls = active
+                    ? 'bg-seattle-800 text-white shadow-sm font-extrabold'
+                    : 'text-slate-600 hover:text-seattle-800 hover:bg-white/70 font-bold';
+                return `
+                    <button type="button" onclick="selectCountyTab('${cKey}')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer ${cls}">
+                        ${COUNTY_META[cKey].label}
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('selected-county-label').textContent =
+                `${COUNTY_META[appState.selectedCounty].label} (${COUNTY_META[appState.selectedCounty].nameKo})`;
+
+            // 선택된 카운티에 속한 지역 목록 ([카운티 전체]를 항상 첫 번째로 배치 후 도시들 나열)
+            const countyRegions = appState.dataset.regions.filter(r => r.county === appState.selectedCounty);
+            const countySummary = countyRegions.filter(r => r.type === 'county');
+            const cityList = countyRegions.filter(r => r.type === 'city');
+            const orderedPills = [...countySummary, ...cityList];
+
+            document.getElementById('city-count-badge').textContent = `도시 ${cityList.length}개 등록됨`;
+
+            const pillsEl = document.getElementById('city-pills');
+            pillsEl.innerHTML = orderedPills.map(reg => {
+                const isSelected = reg.id === appState.selectedRegionId;
+                const label = reg.type === 'county' ? `${reg.county} County 전체` : `${reg.name} (${reg.nameKo})`;
+                const pillCls = isSelected
+                    ? 'bg-seattle-800 text-white border-seattle-800 shadow-sm font-bold'
+                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 font-semibold';
+                return `
+                    <button type="button" onclick="selectRegion('${reg.id}')" class="px-3.5 py-2 rounded-full text-xs sm:text-sm border transition cursor-pointer ${pillCls}">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 5개 핵심 KPI 카드 및 자동 시장 브리핑 렌더링
+         */
+        function renderKpiCards() {
+            const reg = getSelectedRegion();
+            if (!reg) return;
+
+            const regime = getMarketRegime(reg.moi);
+            const meta = appState.dataset.metadata;
+
+            const displayTitle = reg.type === 'county'
+                ? `${reg.county} County 전체 (${reg.nameKo})`
+                : `${reg.name} (${reg.nameKo})`;
+
+            document.getElementById('active-region-title').textContent = displayTitle;
+            document.getElementById('active-county-tag').textContent = `${reg.county} County`;
+
+            const marketBadge = document.getElementById('active-market-badge');
+            marketBadge.textContent = regime.full;
+            marketBadge.className = `px-3 py-1 rounded-full text-xs font-bold border ${regime.badgeClass}`;
+
+            document.getElementById('active-region-meta').textContent =
+                `출처: ${meta.sourceName} · 기준월: ${meta.reportMonth} · 업데이트: ${meta.updatedAt}`;
+
+            // Card 1: Median Price
+            const isMillion = reg.medianPrice >= 1000000;
+            document.getElementById('kpi-median-price').textContent = isMillion
+                ? formatDollar(reg.medianPrice, true)
+                : formatDollar(reg.medianPrice, false);
+            document.getElementById('kpi-median-exact').textContent = isMillion
+                ? `정확 금액: ${formatDollar(reg.medianPrice, false)}`
+                : `전년 동기 대비 가격 추이`;
+
+            const yoyEl = document.getElementById('kpi-yoy-price');
+            if (reg.yoyPrice > 0) {
+                yoyEl.textContent = `▲ +${reg.yoyPrice.toFixed(1)}% YoY`;
+                yoyEl.className = 'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            } else if (reg.yoyPrice < 0) {
+                yoyEl.textContent = `▼ ${reg.yoyPrice.toFixed(1)}% YoY`;
+                yoyEl.className = 'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-bold bg-rose-50 text-rose-700 border border-rose-200';
+            } else {
+                yoyEl.textContent = `― 0.0% YoY`;
+                yoyEl.className = 'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700 border border-slate-200';
+            }
+            document.getElementById('kpi-mom-price').textContent = `전월비 ${formatSignedPct(reg.momPrice)}`;
+
+            // Card 2: MOI + Gauge Marker
+            document.getElementById('kpi-moi-value').textContent = `${reg.moi.toFixed(1)}개월`;
+            const moiShort = document.getElementById('kpi-moi-short-badge');
+            moiShort.textContent = regime.short;
+            moiShort.className = `text-[11px] font-bold ${regime.textClass}`;
+
+            const markerPct = Math.min(96, Math.max(3, (reg.moi / 8.0) * 100));
+            document.getElementById('kpi-moi-marker').style.left = `calc(${markerPct}% - 6px)`;
+
+            // Card 3: Active Listings
+            document.getElementById('kpi-active-listings').textContent = `${reg.activeListings.toLocaleString('en-US')}채`;
+            document.getElementById('kpi-pending-closed-sub').textContent =
+                `펜딩 ${reg.pendingSales.toLocaleString()}건 · 마감 ${reg.closedSales.toLocaleString()}건`;
+
+            const yoyListEl = document.getElementById('kpi-yoy-listings');
+            yoyListEl.textContent = `${reg.yoyListings >= 0 ? '▲ ' : '▼ '}${formatSignedPct(reg.yoyListings)}`;
+            yoyListEl.className = reg.yoyListings >= 0
+                ? 'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-bold bg-sky-50 text-sky-700 border border-sky-200'
+                : 'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-bold bg-amber-50 text-amber-700 border border-amber-200';
+
+            // Card 4: DOM
+            document.getElementById('kpi-dom-value').textContent = `${reg.dom}일`;
+            const domSpeedEl = document.getElementById('kpi-dom-speed');
+            if (reg.dom <= 21) {
+                domSpeedEl.textContent = '매우 빠름 (3주 이내)';
+                domSpeedEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            } else if (reg.dom <= 35) {
+                domSpeedEl.textContent = '보통 (3~5주 소요)';
+                domSpeedEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-sky-50 text-sky-700 border border-sky-200';
+            } else {
+                domSpeedEl.textContent = '여유 (5주 이상 탐색)';
+                domSpeedEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold bg-amber-50 text-amber-700 border border-amber-200';
+            }
+
+            // Card 5: List-to-Sale Ratio & Closed Sales
+            document.getElementById('kpi-lts-value').textContent = `${reg.listToSaleRatio.toFixed(1)}%`;
+            document.getElementById('kpi-closed-sub').textContent = `거래량 ${reg.closedSales.toLocaleString('en-US')}건`;
+            const ltsTag = document.getElementById('kpi-lts-tag');
+            if (reg.listToSaleRatio >= 100.0) {
+                ltsTag.textContent = '오버비딩 강세 (100%+)';
+                ltsTag.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full font-bold bg-amber-50 text-amber-800 border border-amber-200';
+            } else if (reg.listToSaleRatio >= 99.0) {
+                ltsTag.textContent = '정가 근접 거래';
+                ltsTag.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            } else {
+                ltsTag.textContent = '가격 협상 여지 있음';
+                ltsTag.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full font-bold bg-sky-50 text-sky-700 border border-sky-200';
+            }
+
+            // Auto Market Briefing Box (Uses Google Sheet `note` if provided, otherwise generates analytical Korean summary)
+            document.getElementById('briefing-region-chip').textContent = `${displayTitle} · 재고 ${reg.moi.toFixed(1)}개월`;
+            const autoNote = reg.note && reg.note.length > 0
+                ? reg.note
+                : generateAutoKoreanBriefing(reg, regime);
+            document.getElementById('auto-briefing-text').textContent = autoNote;
+
+            // Buyer & Seller Dynamic Tips
+            if (reg.moi < 3.0) {
+                document.getElementById('briefing-buyer-tip').textContent = `평균 ${reg.dom}일 내 거래 · 사전 융자승인 및 신속한 오퍼 준비`;
+                document.getElementById('briefing-seller-tip').textContent = `낙찰가율 ${reg.listToSaleRatio.toFixed(1)}% · 초기 스테이징으로 복수 오퍼 유도`;
+            } else if (reg.moi <= 5.0) {
+                document.getElementById('briefing-buyer-tip').textContent = `인스펙션 컨틴전시 및 클로징 크레딧 협상 적극 활용`;
+                document.getElementById('briefing-seller-tip').textContent = `최근 실거래가(CMA)에 맞춘 합리적인 초기 리스팅가 중요`;
+            } else {
+                document.getElementById('briefing-buyer-tip').textContent = `풍부한 재고 바탕으로 가격 할인·금리 바이다운 요청 유리`;
+                document.getElementById('briefing-seller-tip').textContent = `바이어 금리 보조 등 인센티브 제공으로 매물 차별화 필요`;
+            }
+        }
+
+        function generateAutoKoreanBriefing(reg, regime) {
+            const regionLabel = reg.type === 'county' ? `${reg.nameKo}` : `${reg.county} 카운티 ${reg.nameKo}(${reg.name})`;
+            const priceDirection = reg.yoyPrice > 0
+                ? `전년 동기 대비 ${reg.yoyPrice.toFixed(1)}% 상승하며 견조한 흐름을 보이고`
+                : reg.yoyPrice < 0
+                    ? `전년 동기 대비 ${Math.abs(reg.yoyPrice).toFixed(1)}% 조정되며 숨고르기 국면을 지나고`
+                    : `전년 동기와 동일한 보합세를 유지하고`;
+
+            return `현재 ${regionLabel}의 중위 매매가는 ${formatDollar(reg.medianPrice)}로 ${priceDirection} 있습니다. 재고 월수(MOI)는 ${reg.moi.toFixed(1)}개월로 '${regime.short}' 국면에 해당하며, 시장에 나온 매물은 평균 ${reg.dom}일 만에 리스팅가 대비 ${reg.listToSaleRatio.toFixed(1)}% 수준에서 계약이 체결되고 있습니다.`;
+        }
+
+        /**
+         * Chart.js 기반 1년(12개월) · 5년(60개월) · 10년(120개월) 인터랙티브 트렌드 차트 렌더링
+         */
+        function renderTrendChart() {
+            const reg = getSelectedRegion();
+            if (!reg) return;
+
+            const displayTitle = reg.type === 'county' ? `${reg.county} County 전체` : `${reg.name} (${reg.nameKo})`;
+            document.getElementById('chart-region-title').textContent = displayTitle;
+
+            // Update Metric & Period Button Active States
+            document.querySelectorAll('.chart-metric-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-metric') === appState.chartMetric;
+                btn.className = isActive
+                    ? 'chart-metric-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-seattle-800 text-white shadow-sm'
+                    : 'chart-metric-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-seattle-800';
+            });
+
+            document.querySelectorAll('.chart-period-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-period') === appState.chartPeriod;
+                btn.className = isActive
+                    ? 'chart-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-seattle-600 text-white shadow-sm'
+                    : 'chart-period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-seattle-800';
+            });
+
+            const sliceCount = appState.chartPeriod === '1Y' ? 12 : appState.chartPeriod === '5Y' ? 60 : 120;
+            const series = (reg.history || []).slice(-sliceCount);
+
+            if (series.length === 0) return;
+
+            const metricKey = appState.chartMetric;
+            const labels = series.map(item => item.date);
+            const values = series.map(item => Number(item[metricKey]) || 0);
+
+            const formatMetricVal = (v) => {
+                if (metricKey === 'medianPrice') return formatDollar(v);
+                if (metricKey === 'moi') return `${Number(v).toFixed(1)}개월`;
+                if (metricKey === 'dom') return `${Math.round(v)}일`;
+                return `${Math.round(v).toLocaleString('en-US')}채`;
+            };
+
+            // Summary Stats Above Chart
+            const startVal = values[0];
+            const endVal = values[values.length - 1];
+            const pctDiff = startVal !== 0 ? ((endVal - startVal) / startVal) * 100 : 0;
+            const maxVal = Math.max(...values);
+            const minVal = Math.min(...values);
+
+            document.getElementById('chart-start-label').textContent = `시작 시점 (${labels[0].replace('-', '.')})`;
+            document.getElementById('chart-end-label').textContent = `기준 시점 (${labels[labels.length - 1].replace('-', '.')})`;
+            document.getElementById('chart-start-val').textContent = formatMetricVal(startVal);
+            document.getElementById('chart-end-val').textContent = formatMetricVal(endVal);
+
+            const changeEl = document.getElementById('chart-change-val');
+            changeEl.textContent = `${pctDiff >= 0 ? '+' : ''}${pctDiff.toFixed(1)}%`;
+            changeEl.className = `text-sm sm:text-base font-extrabold ${pctDiff >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+            document.getElementById('chart-high-low-val').textContent =
+                `${formatMetricVal(maxVal)} / ${formatMetricVal(minVal)}`;
+
+            const canvas = document.getElementById('marketTrendChart');
+            const ctx = canvas.getContext('2d');
+
+            if (typeof Chart !== 'undefined') {
+                if (chartInstance) chartInstance.destroy();
+
+                const gradient = ctx.createLinearGradient(0, 0, 0, 360);
+                gradient.addColorStop(0, 'rgba(11, 34, 64, 0.24)');
+                gradient.addColorStop(1, 'rgba(30, 64, 175, 0.01)');
+
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: values,
+                            borderColor: '#0B2240',
+                            backgroundColor: gradient,
+                            borderWidth: 2.6,
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: sliceCount <= 12 ? 4 : sliceCount <= 60 ? 1.5 : 0,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#1E40AF',
+                            pointBorderWidth: 2.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#0B2240',
+                                titleColor: '#93c5fd',
+                                bodyColor: '#ffffff',
+                                titleFont: { family: 'Inter, Noto Sans KR, sans-serif', size: 12, weight: '600' },
+                                bodyFont: { family: 'Inter, Noto Sans KR, sans-serif', size: 14, weight: '800' },
+                                padding: 12,
+                                cornerRadius: 10,
+                                displayColors: false,
+                                callbacks: {
+                                    title: (items) => `${displayTitle}`,
+                                    label: (item) => `${formatYearMonthKo(item.label)}: ${formatMetricVal(item.raw)}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    maxTicksLimit: sliceCount === 12 ? 12 : 10,
+                                    color: '#64748b',
+                                    font: { family: 'Inter, sans-serif', size: 11, weight: '600' },
+                                    callback: function(val, index) {
+                                        const rawLbl = this.getLabelForValue(val);
+                                        return rawLbl ? rawLbl.replace('-', '.') : '';
+                                    }
+                                }
+                            },
+                            y: {
+                                border: { display: false },
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    color: '#64748b',
+                                    font: { family: 'Inter, sans-serif', size: 11, weight: '600' },
+                                    callback: function(value) {
+                                        if (metricKey === 'medianPrice') {
+                                            return value >= 1000000
+                                                ? '$' + (value / 1000000).toFixed(2) + 'M'
+                                                : '$' + Math.round(value / 1000) + 'K';
+                                        }
+                                        if (metricKey === 'moi') return value.toFixed(1) + '개월';
+                                        if (metricKey === 'dom') return Math.round(value) + '일';
+                                        return Math.round(value).toLocaleString();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        /**
+         * 정렬 및 검색 가능한 도시 비교 테이블 렌더링
+         */
+        function renderComparisonTable() {
+            // County Filter Button UI
+            document.querySelectorAll('.table-filter-btn').forEach(btn => {
+                const active = btn.getAttribute('data-county') === appState.tableCountyFilter;
+                btn.className = active
+                    ? 'table-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-seattle-800 text-white shadow-sm cursor-pointer'
+                    : 'table-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-seattle-800 cursor-pointer';
+            });
+
+            let cities = appState.dataset.regions
+                .filter(r => r.type === 'city')
+                .map(c => ({
+                    ...c,
+                    moiOrder: getMarketRegime(c.moi).order
+                }));
+
+            if (appState.tableCountyFilter !== 'ALL') {
+                cities = cities.filter(c => c.county === appState.tableCountyFilter);
+            }
+
+            if (appState.tableSearch.trim() !== '') {
+                const q = appState.tableSearch.trim().toLowerCase();
+                cities = cities.filter(c =>
+                    c.name.toLowerCase().includes(q) ||
+                    c.nameKo.toLowerCase().includes(q) ||
+                    c.county.toLowerCase().includes(q)
+                );
+            }
+
+            cities.sort((a, b) => {
+                const vA = a[appState.sortCol];
+                const vB = b[appState.sortCol];
+                if (typeof vA === 'string') {
+                    return appState.sortAsc ? vA.localeCompare(vB) : vB.localeCompare(vA);
+                }
+                return appState.sortAsc ? vA - vB : vB - vA;
+            });
+
+            // Header Sort Indicators
+            document.querySelectorAll('.sortable-th').forEach(th => {
+                const col = th.getAttribute('data-col');
+                const arrow = th.querySelector('.sort-arrow');
+                if (col === appState.sortCol) {
+                    th.classList.add('bg-seattle-50', 'text-seattle-800');
+                    arrow.textContent = appState.sortAsc ? '▲' : '▼';
+                    arrow.className = 'sort-arrow text-seattle-800 font-extrabold';
+                } else {
+                    th.classList.remove('bg-seattle-50', 'text-seattle-800');
+                    arrow.textContent = '↕';
+                    arrow.className = 'sort-arrow text-slate-400';
+                }
+            });
+
+            const tbody = document.getElementById('city-comparison-tbody');
+            const emptyMsg = document.getElementById('table-empty-msg');
+
+            if (cities.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            const countyBadgeStyles = {
+                King: 'bg-seattle-50 text-seattle-800 border-seattle-100',
+                Snohomish: 'bg-indigo-50 text-indigo-800 border-indigo-100',
+                Pierce: 'bg-teal-50 text-teal-800 border-teal-100'
+            };
+
+            tbody.innerHTML = cities.map(city => {
+                const isActive = city.id === appState.selectedRegionId;
+                const regime = getMarketRegime(city.moi);
+                const rowClass = isActive
+                    ? 'bg-seattle-50/90 hover:bg-seattle-100/70 ring-1 ring-inset ring-seattle-800/30'
+                    : 'hover:bg-slate-50/90';
+
+                const yoyClass = city.yoyPrice > 0
+                    ? 'text-emerald-700 font-bold'
+                    : city.yoyPrice < 0
+                        ? 'text-rose-600 font-bold'
+                        : 'text-slate-600 font-bold';
+
+                return `
+                    <tr onclick="selectRegionFromTable('${city.id}')" class="transition cursor-pointer ${rowClass}">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-2">
+                                ${isActive ? '<span class="w-2 h-2 rounded-full bg-seattle-800 shrink-0"></span>' : ''}
+                                <div>
+                                    <span class="font-extrabold text-slate-900 block">${city.name}</span>
+                                    <span class="text-[11px] text-slate-500 font-medium">${city.nameKo}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <span class="inline-flex px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${countyBadgeStyles[city.county] || 'bg-slate-100 text-slate-700'}">
+                                ${city.county}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-extrabold text-seattle-800">${formatDollar(city.medianPrice)}</td>
+                        <td class="py-3.5 px-3 text-right ${yoyClass}">${city.yoyPrice >= 0 ? '▲ ' : '▼ '}${formatSignedPct(city.yoyPrice)}</td>
+                        <td class="py-3.5 px-3 text-right font-semibold text-slate-700">${city.activeListings.toLocaleString('en-US')}채</td>
+                        <td class="py-3.5 px-3 text-right font-bold text-slate-800">${city.moi.toFixed(1)}개월</td>
+                        <td class="py-3.5 px-3 text-right font-semibold text-slate-700">${city.dom}일</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${regime.badgeClass}">
+                                ${regime.short}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function getSelectedRegion() {
+            return appState.dataset.regions.find(r => r.id === appState.selectedRegionId)
+                || appState.dataset.regions[0];
+        }
+
+        function renderDashboard() {
+            renderCountySnapshots();
+            renderRegionSelectors();
+            renderKpiCards();
+            renderTrendChart();
+            renderComparisonTable();
+        }
+
+        /**
+         * 인터랙션 핸들러
+         */
+        function selectCountyTab(countyKey) {
+            if (!ALLOWED_COUNTIES.includes(countyKey)) return;
+            appState.selectedCounty = countyKey;
+            const countyDefault = appState.dataset.regions.find(r => r.county === countyKey && r.type === 'county')
+                || appState.dataset.regions.find(r => r.county === countyKey);
+            if (countyDefault) {
+                appState.selectedRegionId = countyDefault.id;
+            }
+            renderDashboard();
+        }
+
+        function selectRegion(regionId) {
+            const target = appState.dataset.regions.find(r => r.id === regionId);
+            if (!target) return;
+            appState.selectedCounty = target.county;
+            appState.selectedRegionId = target.id;
+            renderDashboard();
+        }
+
+        function selectRegionFromTable(regionId) {
+            selectRegion(regionId);
+            const kpiEl = document.getElementById('kpi-section');
+            if (kpiEl) kpiEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const target = getSelectedRegion();
+            showToast(`${target.name} (${target.nameKo}) 지표 및 트렌드 차트가 선택되었습니다.`);
+        }
+
+        function setChartPeriod(period) {
+            appState.chartPeriod = period;
+            renderTrendChart();
+        }
+
+        function setChartMetric(metric) {
+            appState.chartMetric = metric;
+            renderTrendChart();
+        }
+
+        function setTableCountyFilter(county) {
+            appState.tableCountyFilter = county;
+            renderComparisonTable();
+        }
+
+        function handleTableSort(col) {
+            if (appState.sortCol === col) {
+                appState.sortAsc = !appState.sortAsc;
+            } else {
+                appState.sortCol = col;
+                appState.sortAsc = (col === 'name' || col === 'county');
+            }
+            renderComparisonTable();
+        }
+
+        /**
+         * Footer 유틸리티: 샘플 market_data.json 다운로드 & 스키마 모달
+         */
+        function downloadSampleJson() {
+            const exportData = appState.dataset?.rawExportable || buildFallbackMarketJson();
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'market_data.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('샘플 market_data.json 파일이 다운로드되었습니다.');
+        }
+
+        function openSchemaModal() {
+            const modal = document.getElementById('schema-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSchemaModal() {
+            const modal = document.getElementById('schema-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyAppsScriptSnippet() {
+            const code = document.getElementById('apps-script-code').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = code;
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Google Apps Script 코드가 클립보드에 복사되었습니다.');
+            } catch (e) {
+                showToast('복사에 실패했습니다. 직접 드래그하여 복사해 주세요.');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const item = document.createElement('div');
+            item.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-seattle-800 text-white text-xs sm:text-sm font-bold shadow-xl border border-white/10 transition-all duration-300';
+            item.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span><span>${msg}</span>`;
+            container.appendChild(item);
+            setTimeout(() => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(6px)';
+                setTimeout(() => item.remove(), 280);
+            }, 2800);
+        }
+
+        // 초기 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('city-search-input').addEventListener('input', (e) => {
+                appState.tableSearch = e.target.value;
+                renderComparisonTable();
+            });
+
+            document.getElementById('schema-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'schema-modal') closeSchemaModal();
+            });
+
+            loadMarketData();
+        });
+    </script>
+</body>
+</html>
